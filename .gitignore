@@ -1,0 +1,16 @@
+.env
+docs/
+db.sql
+
+# Python
+server/venv/
+server/__pycache__/
+server/.env
+
+# Node
+client/node_modules/
+client/.next/
+client/.env.local
+
+# General
+.DS_Store
