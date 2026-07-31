@@ -1,0 +1,12 @@
+.env
+docs/
+db.sql
+
+
+# Node
+node_modules/
+next/
+.env
+
+# General
+.DS_Store

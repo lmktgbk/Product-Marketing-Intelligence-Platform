@@ -1,0 +1,99 @@
+// Prisma schema for the Product Marketing Intelligence Platform.
+// Matches docs/PMIP - Engine.md Section 5 exactly.
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Project {
+  id           String   @id @default(uuid())
+  userId       String
+  url          String
+  status       String   @default("pending")
+  failedAtStep String?
+  errorMessage String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  product    Product?
+  analysis   Analysis?
+  storyboard Storyboard?
+  script     Script?
+  prompt     Prompt?
+  exports    Export[]
+
+  @@index([userId])
+}
+
+model Product {
+  id            String   @id @default(uuid())
+  projectId     String   @unique
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title         String?
+  price         String?
+  description   String?
+  category      String?
+  platform      String?
+  features      Json?
+  images        Json?
+  reviews       Json?
+  rawExtraction Json?
+  extractedAt   DateTime?
+}
+
+model Analysis {
+  id             String   @id @default(uuid())
+  projectId      String   @unique
+  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  audience       Json?
+  painPoints     Json?
+  benefits       Json?
+  marketingAngle String?
+  createdAt      DateTime @default(now())
+}
+
+model Storyboard {
+  id        String   @id @default(uuid())
+  projectId String   @unique
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  scenes    Json?
+  createdAt DateTime @default(now())
+}
+
+model Script {
+  id           String   @id @default(uuid())
+  projectId    String   @unique
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  voiceover    String?
+  tiktokScript String?
+  adCopy       String?
+  captions     Json?
+  createdAt    DateTime @default(now())
+}
+
+model Prompt {
+  id               String   @id @default(uuid())
+  projectId        String   @unique
+  project          Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  googleFlowPrompt String?
+  veoPrompt        String?
+  klingPrompt      String?
+  thumbnailPrompt  String?
+  createdAt        DateTime @default(now())
+}
+
+model Export {
+  id          String   @id @default(uuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  pdfUrl      String?
+  markdownUrl String?
+  createdAt   DateTime @default(now())
+
+  @@index([projectId])
+}
